@@ -1,794 +1,1863 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tanmay Kolte — Embedded Systems Engineer</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --bg2: #f8f9fa;
-      --card: #ffffff;
-      --border: #e5e7eb;
-      --accent: #2563eb;
-      --text: #111827;
-      --muted: #6b7280;
-      --light: #f3f4f6;
-    }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tanmay Kolte — Embedded Systems Engineer</title>
+<meta name="description" content="Tanmay Kolte — Embedded Systems Engineer. PCB design, bare-metal firmware, IoT, and data acquisition." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bp-bg:        #0b1d2a;
+    --bp-bg-2:      #0e2536;
+    --bp-bg-3:      #112c40;
+    --bp-line:      rgba(120, 200, 255, 0.10);
+    --bp-line-2:    rgba(120, 200, 255, 0.18);
+    --bp-paper:     #0f2b3f;
+    --bp-ink:       #d8eaf6;
+    --bp-ink-2:     #9bb6c8;
+    --bp-ink-mute:  #6b8597;
+    --bp-blue:      #4fb8ff;
+    --bp-blue-2:    #2a8ddb;
+    --bp-cyan:      #6ee7ff;
+    --bp-amber:     #ffb454;
+    --bp-amber-2:   #ff8c42;
+    --bp-red:       #ff6b6b;
+    --bp-green:     #5cdb95;
+    --radius:       2px;
+    --shadow-blueprint: 0 0 0 1px var(--bp-line-2), 0 30px 60px -30px rgba(0,0,0,0.6);
+  }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    background: var(--bp-bg);
+    color: var(--bp-ink);
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100vh;
+  }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
-    }
+  /* Blueprint grid background — entire page */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--bp-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-line) 1px, transparent 1px),
+      linear-gradient(var(--bp-line-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bp-line-2) 1px, transparent 1px);
+    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    background-position: 0 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.8;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at top, rgba(79,184,255,0.08), transparent 60%),
+                radial-gradient(ellipse at bottom right, rgba(255,180,84,0.06), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
 
-    /* NAV */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 2.5rem;
-      height: 56px;
-    }
+  /* mono utility */
+  .mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
 
-    .nav-logo {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--accent);
-      letter-spacing: -0.01em;
-    }
+  /* ---------- NAV ---------- */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(11, 29, 42, 0.72);
+    border-bottom: 1px solid var(--bp-line-2);
+  }
+  .nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--bp-cyan);
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--bp-green);
+    box-shadow: 0 0 10px var(--bp-green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  .nav-links {
+    display: flex;
+    gap: 28px;
+  }
+  .nav-links a {
+    color: var(--bp-ink-2);
+    text-decoration: none;
+    font-size: 13px;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::before {
+    content: '> ';
+    color: var(--bp-amber);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .nav-links a:hover { color: var(--bp-cyan); }
+  .nav-links a:hover::before { opacity: 1; }
 
-    .nav-links { display: flex; gap: 2rem; list-style: none; }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.875rem;
-      transition: color 0.15s;
-    }
-    .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--bp-amber);
+    color: #1a1a1a;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-cta:hover {
+    background: var(--bp-amber-2);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px -8px var(--bp-amber);
+  }
 
-    /* HERO */
-    #hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 100px 2rem 5rem;
-      background: var(--bg);
-      border-bottom: 1px solid var(--border);
-    }
+  /* ---------- CONTAINER ---------- */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
 
-    .hero-content { max-width: 640px; }
+  /* ---------- SECTION HEADERS ---------- */
+  .section {
+    padding: 90px 0 40px;
+    position: relative;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 36px;
+  }
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--bp-amber);
+    letter-spacing: 0.1em;
+  }
+  .section-title {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--bp-ink);
+    letter-spacing: -0.01em;
+  }
+  .section-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--bp-line-2), transparent);
+  }
 
-    .hero-name {
-      font-size: clamp(2.2rem, 5vw, 3.5rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--text);
-      margin-bottom: 0.5rem;
-    }
+  /* ---------- HERO ---------- */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 120px 0 60px;
+    position: relative;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 60px;
+    align-items: center;
+    width: 100%;
+  }
+  .hero-stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bp-amber);
+    letter-spacing: 0.2em;
+    margin-bottom: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero-stamp::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--bp-amber);
+  }
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .hero h1 .accent {
+    color: var(--bp-cyan);
+    display: inline-block;
+  }
+  .hero-role {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+    color: var(--bp-ink-2);
+    min-height: 28px;
+    margin-bottom: 24px;
+  }
+  .hero-role .typed {
+    color: var(--bp-cyan);
+  }
+  .hero-role .cursor {
+    display: inline-block;
+    width: 8px; height: 18px;
+    background: var(--bp-amber);
+    margin-left: 2px;
+    vertical-align: -3px;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .hero-desc {
+    font-size: 17px;
+    color: var(--bp-ink-2);
+    max-width: 540px;
+    margin-bottom: 32px;
+  }
+  .hero-desc strong { color: var(--bp-ink); }
 
-    .hero-title {
-      font-size: 1.1rem;
-      color: var(--accent);
-      font-weight: 500;
-      margin-bottom: 1.5rem;
-    }
+  .hero-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    background: rgba(255,255,255,0.02);
+    color: var(--bp-ink-2);
+    text-decoration: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .chip:hover {
+    border-color: var(--bp-cyan);
+    color: var(--bp-cyan);
+    background: rgba(110,231,255,0.05);
+    transform: translateY(-1px);
+  }
+  .chip svg { width: 14px; height: 14px; }
 
-    .hero-desc {
-      color: var(--muted);
-      font-size: 0.95rem;
-      max-width: 520px;
-      margin-bottom: 2.5rem;
-    }
+  .hero-cta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--bp-amber);
+    color: #1a1a1a;
+  }
+  .btn-primary:hover {
+    background: var(--bp-amber-2);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px -10px var(--bp-amber);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--bp-cyan);
+    border: 1px solid var(--bp-cyan);
+  }
+  .btn-ghost:hover {
+    background: rgba(110,231,255,0.08);
+    transform: translateY(-2px);
+  }
 
-    .hero-contacts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      margin-bottom: 2.5rem;
-    }
+  /* hero schematic */
+  .hero-schematic {
+    position: relative;
+    aspect-ratio: 1;
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    background: var(--bp-paper);
+    overflow: hidden;
+    box-shadow: var(--shadow-blueprint);
+  }
+  .hero-schematic .corner {
+    position: absolute;
+    width: 24px; height: 24px;
+    border-color: var(--bp-amber);
+  }
+  .corner.tl { top: -1px; left: -1px; border-top: 2px solid var(--bp-amber); border-left: 2px solid var(--bp-amber); }
+  .corner.tr { top: -1px; right: -1px; border-top: 2px solid var(--bp-amber); border-right: 2px solid var(--bp-amber); }
+  .corner.bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--bp-amber); border-left: 2px solid var(--bp-amber); }
+  .corner.br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--bp-amber); border-right: 2px solid var(--bp-amber); }
 
-    .contact-chip {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      border: 1px solid var(--border);
-      padding: 0.35rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-decoration: none;
-      transition: border-color 0.15s, color 0.15s;
-      background: var(--bg);
-    }
-    .contact-chip:hover { border-color: var(--accent); color: var(--accent); }
-    .contact-chip svg { width: 13px; height: 13px; }
+  .schematic-label {
+    position: absolute;
+    bottom: 12px; left: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--bp-amber);
+    letter-spacing: 0.1em;
+  }
+  .schematic-label .num {
+    color: var(--bp-ink-mute);
+  }
+  .schematic-stamp {
+    position: absolute;
+    top: 12px; right: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--bp-ink-mute);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
 
-    .hero-cta {
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      padding: 0.65rem 1.5rem;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.875rem;
-      transition: opacity 0.15s;
-    }
-    .hero-cta:hover { opacity: 0.85; }
+  /* svg pcb animation */
+  .pcb-svg {
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .pcb-svg .trace {
+    fill: none;
+    stroke: var(--bp-cyan);
+    stroke-width: 1.2;
+    opacity: 0.7;
+  }
+  .pcb-svg .trace-amber {
+    stroke: var(--bp-amber);
+    opacity: 0.9;
+  }
+  .pcb-svg .pad {
+    fill: var(--bp-cyan);
+  }
+  .pcb-svg .pad-amber {
+    fill: var(--bp-amber);
+  }
+  .pcb-svg .chip {
+    fill: var(--bp-bg-3);
+    stroke: var(--bp-cyan);
+    stroke-width: 1;
+  }
+  .pcb-svg .chip-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 8px;
+    fill: var(--bp-cyan);
+    letter-spacing: 0.1em;
+  }
+  .pcb-svg .pulse {
+    fill: var(--bp-amber);
+    opacity: 0;
+    animation: pulseDot 2.4s infinite;
+  }
+  .pcb-svg .pulse.d2 { animation-delay: 0.6s; }
+  .pcb-svg .pulse.d3 { animation-delay: 1.2s; }
+  .pcb-svg .pulse.d4 { animation-delay: 1.8s; }
+  @keyframes pulseDot {
+    0% { opacity: 0; r: 2; }
+    50% { opacity: 1; r: 4; }
+    100% { opacity: 0; r: 6; }
+  }
 
-    /* SECTIONS */
-    section { padding: 5rem 2rem; }
-    .container { max-width: 1000px; margin: 0 auto; }
+  /* scanline */
+  .pcb-svg .scanline {
+    stroke: var(--bp-amber);
+    stroke-width: 1;
+    opacity: 0.6;
+    animation: scan 4s linear infinite;
+  }
+  @keyframes scan {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
 
-    .section-label {
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.4rem;
-    }
+  /* ---------- SUMMARY ---------- */
+  .summary-card {
+    background: rgba(15,43,63,0.55);
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    padding: 36px 40px;
+    position: relative;
+    max-width: 980px;
+  }
+  .summary-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 18px; height: 18px;
+    border-top: 2px solid var(--bp-amber);
+    border-left: 2px solid var(--bp-amber);
+  }
+  .summary-card::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 18px; height: 18px;
+    border-bottom: 2px solid var(--bp-amber);
+    border-right: 2px solid var(--bp-amber);
+  }
+  .summary-card p {
+    color: var(--bp-ink-2);
+    font-size: 16px;
+    line-height: 1.7;
+  }
 
-    .section-title {
-      font-size: clamp(1.4rem, 2.5vw, 1.9rem);
-      font-weight: 700;
-      margin-bottom: 2.5rem;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
+  /* ---------- SKILLS ---------- */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .skill-card {
+    background: rgba(15,43,63,0.6);
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    padding: 22px;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 14px; height: 14px;
+    border-top: 1px solid var(--bp-amber);
+    border-left: 1px solid var(--bp-amber);
+  }
+  .skill-card:hover {
+    border-color: var(--bp-cyan);
+    transform: translateY(-3px);
+    background: rgba(15,43,63,0.85);
+  }
+  .skill-card h3 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bp-amber);
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    padding: 5px 10px;
+    background: rgba(110,231,255,0.06);
+    border: 1px solid rgba(110,231,255,0.2);
+    color: var(--bp-cyan);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .skill-card:hover .tag { border-color: var(--bp-cyan); }
 
-    /* SKILLS */
-    #skills { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  /* ---------- EXPERIENCE TIMELINE ---------- */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--bp-amber), var(--bp-cyan), transparent);
+  }
+  .timeline-item {
+    position: relative;
+    padding-bottom: 36px;
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute;
+    left: -32px; top: 6px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--bp-bg);
+    border: 2px solid var(--bp-amber);
+    box-shadow: 0 0 0 4px rgba(255,180,84,0.15);
+  }
+  .timeline-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bp-amber);
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .timeline-role {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--bp-ink);
+    margin-bottom: 4px;
+  }
+  .timeline-org {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--bp-cyan);
+    margin-bottom: 10px;
+  }
+  .timeline-desc {
+    color: var(--bp-ink-2);
+    font-size: 15px;
+    max-width: 820px;
+  }
+  .timeline-bullets {
+    list-style: none;
+    max-width: 820px;
+    margin-top: 8px;
+  }
+  .timeline-bullets li {
+    padding-left: 22px;
+    position: relative;
+    color: var(--bp-ink-2);
+    font-size: 14.5px;
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+  .timeline-bullets li:last-child { margin-bottom: 0; }
+  .timeline-bullets li::before {
+    content: '▸';
+    position: absolute;
+    left: 0; top: 0;
+    color: var(--bp-amber);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
 
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 1.25rem;
-    }
+  /* ---------- PROJECTS ---------- */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 22px;
+  }
+  .project-card {
+    background: rgba(15,43,63,0.55);
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .project-card::before,
+  .project-card::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    transition: all 0.3s;
+  }
+  .project-card::before {
+    top: -1px; left: -1px;
+    border-top: 2px solid var(--bp-amber);
+    border-left: 2px solid var(--bp-amber);
+  }
+  .project-card::after {
+    bottom: -1px; right: -1px;
+    border-bottom: 2px solid var(--bp-amber);
+    border-right: 2px solid var(--bp-amber);
+  }
+  .project-card:hover {
+    border-color: var(--bp-cyan);
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -30px rgba(79,184,255,0.4);
+    background: rgba(15,43,63,0.85);
+  }
+  .project-card:hover::before,
+  .project-card:hover::after {
+    width: 26px; height: 26px;
+    border-color: var(--bp-cyan);
+  }
+  .project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .project-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--bp-amber);
+    letter-spacing: 0.1em;
+  }
+  .project-icon {
+    width: 36px; height: 36px;
+    border-radius: 2px;
+    background: rgba(110,231,255,0.08);
+    border: 1px solid rgba(110,231,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bp-cyan);
+    transition: all 0.3s;
+  }
+  .project-card:hover .project-icon {
+    background: rgba(110,231,255,0.18);
+    transform: rotate(-5deg) scale(1.05);
+  }
+  .project-icon svg { width: 18px; height: 18px; }
+  .project-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--bp-ink);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .project-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--bp-cyan);
+    letter-spacing: 0.03em;
+    margin-bottom: 12px;
+  }
+  .project-meta .dot { color: var(--bp-ink-mute); margin: 0 6px; }
+  .project-desc {
+    color: var(--bp-ink-2);
+    font-size: 14px;
+    margin-bottom: 16px;
+    line-height: 1.55;
+  }
+  .project-bullets {
+    list-style: none;
+    margin-bottom: 16px;
+  }
+  .project-bullets li {
+    padding-left: 18px;
+    position: relative;
+    color: var(--bp-ink-2);
+    font-size: 13.5px;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .project-bullets li:last-child { margin-bottom: 0; }
+  .project-bullets li::before {
+    content: '▸';
+    position: absolute;
+    left: 0; top: 0;
+    color: var(--bp-amber);
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .project-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .project-tags .tag {
+    font-size: 10.5px;
+    padding: 4px 8px;
+  }
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--bp-amber);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.3s;
+  }
+  .project-card:hover .project-link {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .project-link svg {
+    width: 12px; height: 12px;
+    transition: transform 0.2s;
+  }
+  .project-link:hover svg { transform: translate(2px, -2px); }
 
-    .skill-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.25rem;
-    }
+  /* ---------- EDUCATION ---------- */
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+  .edu-card {
+    background: rgba(15,43,63,0.55);
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    padding: 36px;
+    position: relative;
+  }
+  .edu-card::before {
+    content: '';
+    position: absolute;
+    top: -1px; right: -1px;
+    width: 18px; height: 18px;
+    border-top: 2px solid var(--bp-amber);
+    border-right: 2px solid var(--bp-amber);
+  }
+  .edu-card::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: -1px;
+    width: 18px; height: 18px;
+    border-bottom: 2px solid var(--bp-amber);
+    border-left: 2px solid var(--bp-amber);
+  }
+  .edu-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--bp-amber);
+    letter-spacing: 0.15em;
+    margin-bottom: 20px;
+  }
+  .edu-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--bp-ink);
+    margin-bottom: 4px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .edu-spec {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: var(--bp-cyan);
+    margin-bottom: 14px;
+    letter-spacing: 0.02em;
+  }
+  .edu-org {
+    font-size: 15px;
+    color: var(--bp-ink);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .edu-loc {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bp-ink-mute);
+    margin-bottom: 24px;
+    letter-spacing: 0.03em;
+  }
+  .edu-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+    padding: 18px 0;
+    border-top: 1px dashed var(--bp-line-2);
+    border-bottom: 1px dashed var(--bp-line-2);
+  }
+  .edu-stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--bp-ink-mute);
+    letter-spacing: 0.14em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .edu-stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--bp-cyan);
+    letter-spacing: 0.02em;
+  }
+  .edu-stat-val.amber { color: var(--bp-amber); }
+  .edu-sub-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--bp-amber);
+    letter-spacing: 0.14em;
+    margin-bottom: 14px;
+    margin-top: 4px;
+  }
+  .coursework {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+  .highlights {
+    list-style: none;
+  }
+  .highlights li {
+    padding-left: 22px;
+    position: relative;
+    color: var(--bp-ink-2);
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.55;
+  }
+  .highlights li:last-child { margin-bottom: 0; }
+  .highlights li::before {
+    content: '▸';
+    position: absolute;
+    left: 0; top: 0;
+    color: var(--bp-amber);
+    font-size: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
 
-    .skill-card-title {
-      font-size: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.9rem;
-      font-weight: 600;
-    }
+  /* certifications — richer card layout */
+  .cert-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cert-list li {
+    padding: 16px 18px;
+    background: rgba(11,29,42,0.55);
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .cert-list li:hover {
+    border-color: var(--bp-cyan);
+    background: rgba(11,29,42,0.85);
+    transform: translateX(3px);
+  }
+  .cert-num {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--bp-amber);
+    letter-spacing: 0.12em;
+  }
+  .cert-name {
+    display: block;
+    color: var(--bp-ink);
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    padding-right: 50px;
+  }
+  .cert-issuer {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bp-cyan);
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+  .cert-desc {
+    font-size: 13px;
+    color: var(--bp-ink-2);
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .cert-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    color: var(--bp-ink-mute);
+    letter-spacing: 0.05em;
+  }
 
-    .tag-cloud { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  /* ---------- CONTACT ---------- */
+  .contact-card {
+    background: rgba(15,43,63,0.65);
+    border: 1px solid var(--bp-line-2);
+    border-radius: 2px;
+    padding: 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(110,231,255,0.08), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255,180,84,0.08), transparent 50%);
+    pointer-events: none;
+  }
+  .contact-stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--bp-amber);
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+  }
+  .contact-card h2 {
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    color: var(--bp-ink);
+    margin-bottom: 14px;
+    line-height: 1.15;
+  }
+  .contact-card p {
+    color: var(--bp-ink-2);
+    max-width: 540px;
+    margin: 0 auto 28px;
+    font-size: 16px;
+  }
+  .contact-methods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    justify-content: center;
+    position: relative;
+  }
 
-    .tag {
-      background: var(--light);
-      color: var(--text);
-      padding: 0.2rem 0.6rem;
-      border-radius: 4px;
-      font-size: 0.775rem;
-      font-family: 'Courier New', monospace;
-      border: 1px solid var(--border);
-    }
+  /* ---------- FOOTER ---------- */
+  footer {
+    padding: 40px 0 60px;
+    text-align: center;
+    color: var(--bp-ink-mute);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    position: relative;
+    z-index: 1;
+  }
+  footer .rev { color: var(--bp-amber); }
 
-    /* EXPERIENCE */
-    #experience { background: var(--bg); }
+  /* ---------- ANIMATIONS ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 
-    .timeline { border-left: 2px solid var(--border); padding-left: 2rem; }
-
-    .timeline-item { position: relative; margin-bottom: 2.5rem; }
-    .timeline-item::before {
-      content: '';
-      position: absolute;
-      left: -2.45rem;
-      top: 0.45rem;
-      width: 10px; height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .timeline-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.5rem;
-      margin-bottom: 0.6rem;
-    }
-    .timeline-role { font-weight: 700; font-size: 0.95rem; color: var(--text); }
-    .timeline-org { color: var(--muted); font-size: 0.875rem; }
-    .timeline-date {
-      margin-left: auto;
-      color: var(--muted);
-      font-size: 0.775rem;
-      white-space: nowrap;
-    }
-
-    .timeline-bullets { list-style: none; }
-    .timeline-bullets li {
-      color: var(--muted);
-      font-size: 0.875rem;
-      padding: 0.2rem 0 0.2rem 1.1rem;
-      position: relative;
-    }
-    .timeline-bullets li::before {
-      content: '–';
-      position: absolute;
-      left: 0;
-      color: var(--border);
-    }
-
-    /* PROJECTS */
-    #projects { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.25rem;
-    }
-
-    .project-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-    .project-card:hover { border-color: var(--accent); }
-
-    .project-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
-
-    .project-name { font-weight: 700; font-size: 0.9rem; color: var(--text); }
-    .project-type { font-size: 0.775rem; color: var(--muted); margin-top: 0.15rem; }
-
-    .project-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: flex-end; }
-    .project-badge {
-      font-size: 0.7rem;
-      padding: 0.15rem 0.45rem;
-      border-radius: 4px;
-      font-family: 'Courier New', monospace;
-      background: var(--light);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .project-badge.blue { color: var(--accent); border-color: #bfdbfe; background: #eff6ff; }
-
-    .project-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.65; }
-
-    .project-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 0.75rem;
-      border-top: 1px solid var(--border);
-      margin-top: auto;
-    }
-    .project-date { font-size: 0.75rem; color: var(--muted); }
-
-    .fullstack-label {
-      font-size: 0.7rem;
-      color: var(--accent);
-      border: 1px solid #bfdbfe;
-      background: #eff6ff;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    /* EDUCATION */
-    #education { background: var(--bg); }
-
-    .edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
-    @media (max-width: 640px) { .edu-grid { grid-template-columns: 1fr; } }
-
-    .edu-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2rem;
-    }
-
-    .edu-card-label {
-      font-size: 0.7rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 1rem;
-    }
-
-    .edu-degree { font-weight: 700; font-size: 1.05rem; color: var(--text); margin-bottom: 0.4rem; }
-    .edu-school { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
-    .edu-meta { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
-    .edu-year { color: var(--muted); font-size: 0.85rem; }
-    .edu-gpa {
-      font-size: 0.825rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      padding: 0.2rem 0.6rem;
-      border-radius: 4px;
-    }
-
-    .cert-list { list-style: none; }
-    .cert-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      padding: 0.85rem 0;
-      border-bottom: 1px solid var(--border);
-    }
-    .cert-list li:last-child { border-bottom: none; }
-    .cert-icon { color: var(--accent); flex-shrink: 0; font-size: 1rem; margin-top: 0.1rem; }
-    .cert-name { color: var(--text); font-weight: 600; font-size: 0.9rem; }
-    .cert-issuer { color: var(--muted); font-size: 0.8rem; margin-top: 0.2rem; }
-
-    .tag.hands-on {
-      background: #fefce8;
-      border-color: #fde68a;
-      color: #92400e;
-      font-style: italic;
-    }
-
-    /* CONTACT */
-    #contact { background: var(--bg2); border-top: 1px solid var(--border); text-align: center; }
-
-    .contact-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 1rem;
-      margin-top: 2rem;
-    }
-
-    .contact-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.25rem 1.75rem;
-      text-decoration: none;
-      transition: border-color 0.15s;
-      min-width: 140px;
-    }
-    .contact-card:hover { border-color: var(--accent); }
-    .contact-card-icon { font-size: 1.25rem; margin-bottom: 0.4rem; }
-    .contact-card-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
-    .contact-card-value { color: var(--text); font-size: 0.85rem; font-weight: 500; margin-top: 0.2rem; }
-
-    /* FOOTER */
-    footer {
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      text-align: center;
-      padding: 1.5rem;
-      color: var(--muted);
-      font-size: 0.775rem;
-    }
-
-    /* SCROLLBAR */
-    ::-webkit-scrollbar { width: 5px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
-
-    /* ANIMATIONS */
-    .fade-in {
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    .fade-in.visible { opacity: 1; transform: none; }
-
-    @media (max-width: 600px) {
-      nav { padding: 0 1.25rem; }
-      .nav-links { display: none; }
-      section { padding: 3.5rem 1.25rem; }
-      .timeline { padding-left: 1.5rem; }
-    }
-  </style>
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 880px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-schematic { max-width: 400px; margin: 0 auto; }
+    .edu-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+    main { padding: 0 18px; }
+    .nav-inner { padding: 12px 18px; }
+    .section { padding: 60px 0 20px; }
+    .contact-card { padding: 32px 22px; }
+  }
+  @media (max-width: 500px) {
+    .hero h1 { font-size: 38px; }
+    .section-title { font-size: 24px; }
+  }
+</style>
 </head>
 <body>
 
-<!-- NAV -->
 <nav>
-  <div class="nav-logo">Tanmay Kolte</div>
-  <ul class="nav-links">
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#education">Education</a></li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
+  <div class="nav-inner">
+    <div class="nav-links">
+      <a href="#about">01 / about</a>
+      <a href="#skills">02 / skills</a>
+      <a href="#experience">03 / experience</a>
+      <a href="#projects">04 / projects</a>
+      <a href="#education">05 / education</a>
+      <a href="#contact">06 / contact</a>
+    </div>
+    <a href="#contact" class="nav-cta">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+      HIRE_ME
+    </a>
+  </div>
 </nav>
 
-<!-- HERO -->
-<section id="hero">
-  <div class="hero-content">
-    <h1 class="hero-name">Tanmay Kolte</h1>
-    <p class="hero-title">Embedded Systems Engineer</p>
-    <p class="hero-desc">
-      Hands-on experience in PCB design, bare-metal firmware, IoT, and data acquisition.
-      Formula Student EV lead. Targeting automotive, defense, and industrial sectors.
-    </p>
-    <div class="hero-contacts">
-      <a href="tel:+919561272391" class="contact-chip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        +91 95612 72391
-      </a>
-      <a href="mailto:koltetanmay7@gmail.com" class="contact-chip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        Email
-      </a>
-      <a href="https://linkedin.com/in/tanmay-kolte" target="_blank" class="contact-chip">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-        LinkedIn
-      </a>
-      <span class="contact-chip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        Pune, India
-      </span>
-    </div>
-    <a href="#projects" class="hero-cta">View Projects →</a>
-  </div>
-</section>
+<main>
 
-<!-- SKILLS -->
-<section id="skills">
-  <div class="container">
-    <div class="fade-in">
-      <p class="section-label">Expertise</p>
+  <!-- ========== HERO ========== -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-stamp">REV.2026 / DRAFTED IN PUNE, IN</div>
+        <h1>
+          Tanmay <span class="accent">Kolte</span>
+        </h1>
+        <div class="hero-role">
+          <span class="mono">$ role &gt;&gt; </span><span class="typed" id="typed-role"></span><span class="cursor"></span>
+        </div>
+        <p class="hero-desc">
+          Embedded hardware design, <strong>PCB layout</strong>, data acquisition, IoT, and <strong>bare-metal firmware</strong> on ARM Cortex-M (STM32) and RISC-V platforms. Targeting embedded software and hardware roles in the automotive, defense, or industrial sectors.
+        </p>
+
+        <div class="hero-chips">
+          <a class="chip" href="tel:+919561272391">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+            +91 95612 72391
+          </a>
+          <a class="chip" href="mailto:koltetanmay7@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            koltetanmay7@gmail.com
+          </a>
+          <a class="chip" href="https://linkedin.com/in/tanmay-kolte" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+          <span class="chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            Pune, India
+          </span>
+        </div>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#projects">
+            VIEW PROJECTS &nbsp;→
+          </a>
+          <a class="btn btn-ghost" href="Tanmay_Kolte_Resume.pdf" download="Tanmay_Kolte_Resume.pdf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            DOWNLOAD RESUME
+          </a>
+        </div>
+      </div>
+
+      <!-- schematic PCB box -->
+      <div class="hero-schematic">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+
+        <svg class="pcb-svg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="bp-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(110,231,255,0.07)" stroke-width="0.5"/>
+            </pattern>
+            <pattern id="bp-grid-fine" width="5" height="5" patternUnits="userSpaceOnUse">
+              <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(110,231,255,0.04)" stroke-width="0.3"/>
+            </pattern>
+            <linearGradient id="chip-body" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#1a3e57"/>
+              <stop offset="0.45" stop-color="#0e2a3e"/>
+              <stop offset="0.55" stop-color="#0c2334"/>
+              <stop offset="1" stop-color="#081a29"/>
+            </linearGradient>
+            <linearGradient id="pin-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#dbe8f1"/>
+              <stop offset="0.5" stop-color="#9bb6c8"/>
+              <stop offset="1" stop-color="#54707f"/>
+            </linearGradient>
+            <radialGradient id="led-glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffb454" stop-opacity="0.95"/>
+              <stop offset="1" stop-color="#ffb454" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="core-glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#6ee7ff" stop-opacity="0.5"/>
+              <stop offset="0.55" stop-color="#4fb8ff" stop-opacity="0.13"/>
+              <stop offset="1" stop-color="#4fb8ff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="die-glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#6ee7ff" stop-opacity="0.7"/>
+              <stop offset="1" stop-color="#6ee7ff" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="1.7" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- board substrate grid -->
+          <rect width="400" height="400" fill="url(#bp-grid-fine)"/>
+          <rect width="400" height="400" fill="url(#bp-grid)"/>
+
+          <!-- copper ground-plane hatch in corners -->
+          <g stroke="rgba(110,231,255,0.06)" stroke-width="0.6">
+            <path d="M0 30 L30 0 M0 50 L50 0 M0 70 L70 0 M0 90 L90 0"/>
+            <path d="M400 310 L310 400 M400 330 L330 400 M400 350 L350 400 M400 370 L370 400"/>
+          </g>
+
+          <!-- breathing core glow behind chip -->
+          <circle cx="200" cy="200" r="118" fill="url(#core-glow)">
+            <animate attributeName="opacity" values="0.35;0.72;0.35" dur="4.5s" repeatCount="indefinite"/>
+            <animate attributeName="r" values="104;128;104" dur="4.5s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- ===== copper traces ===== -->
+          <g filter="url(#glow)">
+            <path id="t1" class="trace" d="M 40 60 L 90 60 L 90 96 L 138 96"/>
+            <path id="t2" class="trace" d="M 360 60 L 310 60 L 310 96 L 262 96"/>
+            <path id="t3" class="trace trace-amber" d="M 40 96 L 70 96 L 70 130 L 138 130"/>
+            <path id="t4" class="trace" d="M 360 130 L 305 130 L 305 110 L 262 110"/>
+            <path id="t5" class="trace" d="M 40 170 L 90 170 L 90 188 L 138 188"/>
+            <path id="t6" class="trace" d="M 40 200 L 80 200 L 80 216 L 138 216"/>
+            <path id="t7" class="trace trace-amber" d="M 40 230 L 110 230 L 110 244 L 138 244"/>
+            <path id="t8" class="trace" d="M 360 170 L 320 170 L 320 188 L 262 188"/>
+            <path id="t9" class="trace" d="M 360 200 L 310 200 L 310 216 L 262 216"/>
+            <path id="t10" class="trace" d="M 360 230 L 300 230 L 300 244 L 262 244"/>
+            <path id="t11" class="trace" d="M 40 320 L 90 320 L 90 296 L 138 296"/>
+            <path id="t12" class="trace trace-amber" d="M 40 350 L 110 350 L 110 312 L 160 312 L 160 290"/>
+            <path id="t13" class="trace" d="M 360 320 L 310 320 L 310 296 L 262 296"/>
+            <path id="t14" class="trace" d="M 360 350 L 300 350 L 300 310 L 240 310 L 240 290"/>
+          </g>
+
+          <!-- ===== STM32H7 LQFP-100 package (centered ~200,200, size 140x140) ===== -->
+          <!-- pin field (silver tabs) -->
+          <g fill="url(#pin-grad)">
+            <!-- left pins, 14 -->
+            <g>
+              <rect x="120" y="138" width="14" height="4"/>
+              <rect x="120" y="146" width="14" height="4"/>
+              <rect x="120" y="154" width="14" height="4"/>
+              <rect x="120" y="162" width="14" height="4"/>
+              <rect x="120" y="170" width="14" height="4"/>
+              <rect x="120" y="178" width="14" height="4"/>
+              <rect x="120" y="186" width="14" height="4"/>
+              <rect x="120" y="194" width="14" height="4"/>
+              <rect x="120" y="202" width="14" height="4"/>
+              <rect x="120" y="210" width="14" height="4"/>
+              <rect x="120" y="218" width="14" height="4"/>
+              <rect x="120" y="226" width="14" height="4"/>
+              <rect x="120" y="234" width="14" height="4"/>
+              <rect x="120" y="242" width="14" height="4"/>
+            </g>
+            <!-- right pins, 14 -->
+            <g>
+              <rect x="266" y="138" width="14" height="4"/>
+              <rect x="266" y="146" width="14" height="4"/>
+              <rect x="266" y="154" width="14" height="4"/>
+              <rect x="266" y="162" width="14" height="4"/>
+              <rect x="266" y="170" width="14" height="4"/>
+              <rect x="266" y="178" width="14" height="4"/>
+              <rect x="266" y="186" width="14" height="4"/>
+              <rect x="266" y="194" width="14" height="4"/>
+              <rect x="266" y="202" width="14" height="4"/>
+              <rect x="266" y="210" width="14" height="4"/>
+              <rect x="266" y="218" width="14" height="4"/>
+              <rect x="266" y="226" width="14" height="4"/>
+              <rect x="266" y="234" width="14" height="4"/>
+              <rect x="266" y="242" width="14" height="4"/>
+            </g>
+            <!-- top pins, 14 -->
+            <g>
+              <rect x="138" y="120" width="4" height="14"/>
+              <rect x="146" y="120" width="4" height="14"/>
+              <rect x="154" y="120" width="4" height="14"/>
+              <rect x="162" y="120" width="4" height="14"/>
+              <rect x="170" y="120" width="4" height="14"/>
+              <rect x="178" y="120" width="4" height="14"/>
+              <rect x="186" y="120" width="4" height="14"/>
+              <rect x="194" y="120" width="4" height="14"/>
+              <rect x="202" y="120" width="4" height="14"/>
+              <rect x="210" y="120" width="4" height="14"/>
+              <rect x="218" y="120" width="4" height="14"/>
+              <rect x="226" y="120" width="4" height="14"/>
+              <rect x="234" y="120" width="4" height="14"/>
+              <rect x="242" y="120" width="4" height="14"/>
+            </g>
+            <!-- bottom pins, 14 -->
+            <g>
+              <rect x="138" y="266" width="4" height="14"/>
+              <rect x="146" y="266" width="4" height="14"/>
+              <rect x="154" y="266" width="4" height="14"/>
+              <rect x="162" y="266" width="4" height="14"/>
+              <rect x="170" y="266" width="4" height="14"/>
+              <rect x="178" y="266" width="4" height="14"/>
+              <rect x="186" y="266" width="4" height="14"/>
+              <rect x="194" y="266" width="4" height="14"/>
+              <rect x="202" y="266" width="4" height="14"/>
+              <rect x="210" y="266" width="4" height="14"/>
+              <rect x="218" y="266" width="4" height="14"/>
+              <rect x="226" y="266" width="4" height="14"/>
+              <rect x="234" y="266" width="4" height="14"/>
+              <rect x="242" y="266" width="4" height="14"/>
+            </g>
+          </g>
+
+          <!-- chip body -->
+          <rect x="134" y="134" width="132" height="132" rx="3" fill="url(#chip-body)" stroke="#6ee7ff" stroke-width="1" stroke-opacity="0.65" filter="url(#glow)"/>
+          <!-- subtle inner bevel -->
+          <rect x="138" y="138" width="124" height="124" rx="2" fill="none" stroke="rgba(110,231,255,0.16)" stroke-width="0.6"/>
+          <!-- top-left chamfer highlight -->
+          <path d="M 134 152 L 134 137 Q 134 134 137 134 L 152 134" fill="none" stroke="#6ee7ff" stroke-width="1.1" stroke-opacity="0.55"/>
+
+          <!-- breathing die glow under the markings -->
+          <ellipse cx="200" cy="200" rx="48" ry="42" fill="url(#die-glow)">
+            <animate attributeName="opacity" values="0.14;0.36;0.14" dur="3s" repeatCount="indefinite"/>
+          </ellipse>
+
+          <!-- pin 1 indicator dot (top-left corner) -->
+          <circle cx="146" cy="146" r="3.2" fill="none" stroke="#6ee7ff" stroke-width="0.8" stroke-opacity="0.7"/>
+          <circle cx="146" cy="146" r="1.4" fill="#6ee7ff" fill-opacity="0.95">
+            <animate attributeName="fill-opacity" values="0.4;1;0.4" dur="2.4s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- chip markings -->
+          <text x="200" y="172" text-anchor="middle"
+                font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="600"
+                fill="#cfe6f3" letter-spacing="1">ST</text>
+          <text x="200" y="190" text-anchor="middle"
+                font-family="'IBM Plex Mono', monospace" font-size="10" font-weight="700"
+                fill="#e6f3fb" letter-spacing="0.8">STM32H743</text>
+          <text x="200" y="204" text-anchor="middle"
+                font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="500"
+                fill="#cfe6f3" letter-spacing="0.6">ZIT6</text>
+          <!-- divider line -->
+          <line x1="160" y1="214" x2="240" y2="214" stroke="#6ee7ff" stroke-width="0.4" stroke-opacity="0.4"/>
+          <text x="200" y="228" text-anchor="middle"
+                font-family="'IBM Plex Mono', monospace" font-size="7" font-weight="400"
+                fill="#9bb6c8" letter-spacing="0.4">ARM Cortex-M7</text>
+          <text x="200" y="240" text-anchor="middle"
+                font-family="'IBM Plex Mono', monospace" font-size="6.5" font-weight="400"
+                fill="#7a96a8" letter-spacing="0.6">480MHz · 2MB FLASH</text>
+          <text x="200" y="254" text-anchor="middle"
+                font-family="'IBM Plex Mono', monospace" font-size="6" font-weight="400"
+                fill="#5d7a8c" letter-spacing="0.5">2426  PHL  CHN</text>
+
+          <!-- ===== peripheral components ===== -->
+          <!-- HSE crystal (top left of chip) -->
+          <g>
+            <rect x="76" y="74" width="46" height="20" rx="2" fill="#0e2536" stroke="#6ee7ff" stroke-width="0.8"/>
+            <rect x="80" y="78" width="38" height="12" rx="1" fill="none" stroke="#6ee7ff" stroke-width="0.4" stroke-opacity="0.5"/>
+            <text x="99" y="88" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="6" fill="#9bb6c8" letter-spacing="0.4">25.000</text>
+            <!-- 4 pads -->
+            <rect x="74" y="76" width="3" height="3" fill="#9bb6c8"/>
+            <rect x="74" y="89" width="3" height="3" fill="#9bb6c8"/>
+            <rect x="121" y="76" width="3" height="3" fill="#9bb6c8"/>
+            <rect x="121" y="89" width="3" height="3" fill="#9bb6c8"/>
+          </g>
+
+          <!-- LDO voltage regulator (top right of chip) -->
+          <g>
+            <rect x="278" y="74" width="44" height="22" rx="1" fill="url(#chip-body)" stroke="#6ee7ff" stroke-width="0.8"/>
+            <text x="300" y="84" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="6.5" font-weight="600" fill="#cfe6f3">AMS1117</text>
+            <text x="300" y="92" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="5.5" fill="#7a96a8">3.3V</text>
+            <rect x="282" y="96" width="3" height="3" fill="#9bb6c8"/>
+            <rect x="298" y="96" width="3" height="3" fill="#9bb6c8"/>
+            <rect x="314" y="96" width="3" height="3" fill="#9bb6c8"/>
+          </g>
+
+          <!-- decoupling caps (small 0603 around chip) -->
+          <g fill="#0e2536" stroke="#6ee7ff" stroke-width="0.6">
+            <rect x="156" y="106" width="10" height="5" rx="0.5"/>
+            <rect x="180" y="106" width="10" height="5" rx="0.5"/>
+            <rect x="210" y="106" width="10" height="5" rx="0.5"/>
+            <rect x="234" y="106" width="10" height="5" rx="0.5"/>
+
+            <rect x="156" y="289" width="10" height="5" rx="0.5"/>
+            <rect x="180" y="289" width="10" height="5" rx="0.5"/>
+            <rect x="210" y="289" width="10" height="5" rx="0.5"/>
+            <rect x="234" y="289" width="10" height="5" rx="0.5"/>
+
+            <rect x="106" y="156" width="5" height="10" rx="0.5"/>
+            <rect x="106" y="180" width="5" height="10" rx="0.5"/>
+            <rect x="106" y="234" width="5" height="10" rx="0.5"/>
+
+            <rect x="289" y="156" width="5" height="10" rx="0.5"/>
+            <rect x="289" y="180" width="5" height="10" rx="0.5"/>
+            <rect x="289" y="234" width="5" height="10" rx="0.5"/>
+          </g>
+
+          <!-- bulk electrolytic cap (bottom left) -->
+          <g>
+            <circle cx="92" cy="334" r="14" fill="#0e2536" stroke="#6ee7ff" stroke-width="0.8"/>
+            <circle cx="92" cy="334" r="9" fill="none" stroke="#6ee7ff" stroke-width="0.5" stroke-opacity="0.5"/>
+            <path d="M 86 332 L 86 336 M 84 334 L 88 334" stroke="#ffb454" stroke-width="0.8"/>
+            <text x="92" y="336" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="5.5" fill="#9bb6c8">10µF</text>
+          </g>
+
+          <!-- resistor packs (right side) -->
+          <g fill="#0e2536" stroke="#6ee7ff" stroke-width="0.6">
+            <rect x="290" y="324" width="22" height="8" rx="0.5"/>
+            <line x1="295" y1="324" x2="295" y2="332" stroke="#0a1f30" stroke-width="0.3"/>
+            <line x1="299" y1="324" x2="299" y2="332" stroke="#0a1f30" stroke-width="0.3"/>
+            <line x1="303" y1="324" x2="303" y2="332" stroke="#0a1f30" stroke-width="0.3"/>
+            <line x1="307" y1="324" x2="307" y2="332" stroke="#0a1f30" stroke-width="0.3"/>
+          </g>
+
+          <!-- status LED (top, amber, with pulsing glow) -->
+          <circle cx="200" cy="64" r="10" fill="url(#led-glow)">
+            <animate attributeName="r" values="8;15;8" dur="2.2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.55;1;0.55" dur="2.2s" repeatCount="indefinite"/>
+          </circle>
+          <rect x="194" y="58" width="12" height="12" rx="1" fill="#0e2536" stroke="#ffb454" stroke-width="0.8"/>
+          <circle cx="200" cy="64" r="2.4" fill="#ffb454" filter="url(#glow)"/>
+
+          <!-- USB-C connector outline (bottom) -->
+          <g>
+            <rect x="170" y="346" width="60" height="14" rx="7" fill="#0e2536" stroke="#6ee7ff" stroke-width="0.8"/>
+            <rect x="175" y="350" width="50" height="6" rx="3" fill="none" stroke="#6ee7ff" stroke-width="0.5" stroke-opacity="0.5"/>
+            <text x="200" y="372" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="6" fill="#7a96a8" letter-spacing="0.6">USB-C</text>
+          </g>
+
+          <!-- via pads (annular rings) -->
+          <g filter="url(#glow)">
+            <g class="vias-cyan">
+              <circle class="pad" cx="40" cy="60" r="2.6"/>
+              <circle class="pad" cx="360" cy="60" r="2.6"/>
+              <circle class="pad" cx="40" cy="96" r="2.6"/>
+              <circle class="pad" cx="360" cy="130" r="2.6"/>
+              <circle class="pad" cx="40" cy="200" r="2.6"/>
+              <circle class="pad" cx="40" cy="230" r="2.6"/>
+              <circle class="pad" cx="360" cy="170" r="2.6"/>
+              <circle class="pad" cx="360" cy="200" r="2.6"/>
+              <circle class="pad" cx="360" cy="230" r="2.6"/>
+              <circle class="pad" cx="40" cy="320" r="2.6"/>
+              <circle class="pad" cx="360" cy="320" r="2.6"/>
+              <circle class="pad" cx="360" cy="350" r="2.6"/>
+            </g>
+            <circle class="pad pad-amber" cx="40" cy="170" r="2.8"/>
+            <circle class="pad pad-amber" cx="40" cy="350" r="2.8"/>
+          </g>
+          <!-- via centre holes -->
+          <g fill="#081a29">
+            <circle cx="40" cy="60" r="0.9"/><circle cx="360" cy="60" r="0.9"/>
+            <circle cx="40" cy="96" r="0.9"/><circle cx="360" cy="130" r="0.9"/>
+            <circle cx="40" cy="170" r="0.9"/><circle cx="40" cy="200" r="0.9"/>
+            <circle cx="40" cy="230" r="0.9"/><circle cx="360" cy="170" r="0.9"/>
+            <circle cx="360" cy="200" r="0.9"/><circle cx="360" cy="230" r="0.9"/>
+            <circle cx="40" cy="320" r="0.9"/><circle cx="40" cy="350" r="0.9"/>
+            <circle cx="360" cy="320" r="0.9"/><circle cx="360" cy="350" r="0.9"/>
+          </g>
+
+          <!-- signal pulses traveling along the copper traces -->
+          <g filter="url(#glow)">
+            <circle r="2.6" fill="#6ee7ff">
+              <animateMotion dur="2.6s" repeatCount="indefinite" begin="0s"><mpath href="#t1"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="2.6s" repeatCount="indefinite" begin="0s"/>
+            </circle>
+            <circle r="2.6" fill="#ffb454">
+              <animateMotion dur="3.2s" repeatCount="indefinite" begin="0.5s"><mpath href="#t3"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="3.2s" repeatCount="indefinite" begin="0.5s"/>
+            </circle>
+            <circle r="2.6" fill="#6ee7ff">
+              <animateMotion dur="2.9s" repeatCount="indefinite" begin="1.1s"><mpath href="#t2"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="2.9s" repeatCount="indefinite" begin="1.1s"/>
+            </circle>
+            <circle r="2.6" fill="#6ee7ff">
+              <animateMotion dur="3.0s" repeatCount="indefinite" begin="0.8s"><mpath href="#t9"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="3.0s" repeatCount="indefinite" begin="0.8s"/>
+            </circle>
+            <circle r="2.6" fill="#ffb454">
+              <animateMotion dur="3.6s" repeatCount="indefinite" begin="0.2s"><mpath href="#t7"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="3.6s" repeatCount="indefinite" begin="0.2s"/>
+            </circle>
+            <circle r="2.6" fill="#6ee7ff">
+              <animateMotion dur="3.3s" repeatCount="indefinite" begin="1.6s"><mpath href="#t13"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="3.3s" repeatCount="indefinite" begin="1.6s"/>
+            </circle>
+            <circle r="2.6" fill="#ffb454">
+              <animateMotion dur="4.0s" repeatCount="indefinite" begin="0.9s"><mpath href="#t12"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="4.0s" repeatCount="indefinite" begin="0.9s"/>
+            </circle>
+            <circle r="2.6" fill="#6ee7ff">
+              <animateMotion dur="3.4s" repeatCount="indefinite" begin="2.0s"><mpath href="#t5"/></animateMotion>
+              <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.88;1" dur="3.4s" repeatCount="indefinite" begin="2.0s"/>
+            </circle>
+          </g>
+
+          <!-- horizontal inspection scan line -->
+          <line x1="14" x2="386" y1="24" y2="24" stroke="#ffb454" stroke-width="1" filter="url(#glow)">
+            <animate attributeName="y1" values="26;374;26" dur="7s" repeatCount="indefinite"/>
+            <animate attributeName="y2" values="26;374;26" dur="7s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0;0.5;0.5;0" keyTimes="0;0.08;0.92;1" dur="7s" repeatCount="indefinite"/>
+          </line>
+
+          <!-- corner crosshair tick marks -->
+          <g stroke="rgba(255,180,84,0.55)" stroke-width="0.8">
+            <line x1="20" y1="20" x2="36" y2="20"/>
+            <line x1="20" y1="20" x2="20" y2="36"/>
+            <line x1="380" y1="20" x2="364" y2="20"/>
+            <line x1="380" y1="20" x2="380" y2="36"/>
+            <line x1="20" y1="380" x2="36" y2="380"/>
+            <line x1="20" y1="380" x2="20" y2="364"/>
+            <line x1="380" y1="380" x2="364" y2="380"/>
+            <line x1="380" y1="380" x2="380" y2="364"/>
+          </g>
+        </svg>
+
+        <div class="schematic-label">
+          <span class="num">FIG.01 /</span> EMBEDDED_ENGINEER_v1.0
+        </div>
+        <div class="schematic-stamp">
+          SCALE 1:1<br/>
+          SHEET 1 OF 1
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SUMMARY ========== -->
+  <section class="section reveal" id="about">
+    <div class="section-header">
+      <span class="section-num">// 01</span>
+      <h2 class="section-title">Professional Summary</h2>
+      <div class="section-rule"></div>
+    </div>
+    <div class="summary-card">
+      <p>
+        Embedded systems engineer with hands-on experience in embedded hardware design, PCB layout (Altium Designer, KiCad), data acquisition, IoT, and bare-metal firmware development on ARM Cortex-M (STM32) and RISC-V platforms. Led the low-voltage and data-acquisition subsystem on a Formula Student electric race car, managing a team of four engineers. Proficient in C, Embedded C, communication protocols (UART, SPI, I2C, CAN), and real-time operating systems (FreeRTOS). Familiar with automotive standards including AUTOSAR architecture and functional safety (ISO 26262). Certified in VLSI SoC design (Verilog HDL), high-voltage electric systems, and AI/ML. Targeting embedded software and hardware roles in the automotive, defense, or industrial sectors.
+      </p>
+    </div>
+  </section>
+
+  <!-- ========== SKILLS ========== -->
+  <section class="section reveal" id="skills">
+    <div class="section-header">
+      <span class="section-num">// 02</span>
       <h2 class="section-title">Technical Skills</h2>
+      <div class="section-rule"></div>
     </div>
+
     <div class="skills-grid">
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">Programming Languages</div>
-        <div class="tag-cloud">
-          <span class="tag">C</span><span class="tag">C++</span><span class="tag">Embedded C</span>
-          <span class="tag">Python</span><span class="tag">Verilog HDL</span><span class="tag">SQL</span><span class="tag">MATLAB</span>
+      <div class="skill-card">
+        <h3>// Programming Languages</h3>
+        <div class="skill-tags">
+          <span class="tag">C</span>
+          <span class="tag">C++</span>
+          <span class="tag">Embedded C</span>
+          <span class="tag">Python</span>
+          <span class="tag">Verilog HDL</span>
+          <span class="tag">SQL</span>
+          <span class="tag">MATLAB (basic)</span>
         </div>
       </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">Microcontrollers & Processors</div>
-        <div class="tag-cloud">
-          <span class="tag">STM32 Cortex-M3</span><span class="tag">STM32 Cortex-M4</span>
-          <span class="tag">STM32H7</span><span class="tag">ESP32</span><span class="tag">Arduino</span><span class="tag">RISC-V RV32I</span>
+      <div class="skill-card">
+        <h3>// Microcontrollers &amp; Processors</h3>
+        <div class="skill-tags">
+          <span class="tag">STM32 (ARM Cortex-M3)</span>
+          <span class="tag">STM32 (ARM Cortex-M4)</span>
+          <span class="tag">ESP32</span>
+          <span class="tag">Arduino</span>
+          <span class="tag">RISC-V (RV32I)</span>
         </div>
       </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">EDA & Dev Tools</div>
-        <div class="tag-cloud">
-          <span class="tag">Altium Designer</span><span class="tag">KiCad</span>
-          <span class="tag">STM32CubeIDE</span><span class="tag">QEMU</span><span class="tag">GDB</span>
-          <span class="tag">JTAG</span><span class="tag">Git</span>
+      <div class="skill-card">
+        <h3>// EDA &amp; Development Tools</h3>
+        <div class="skill-tags">
+          <span class="tag">Altium Designer</span>
+          <span class="tag">KiCad</span>
+          <span class="tag">STM32CubeIDE</span>
+          <span class="tag">QEMU</span>
+          <span class="tag">GDB</span>
+          <span class="tag">JTAG</span>
+          <span class="tag">Git</span>
+          <span class="tag">VS Code</span>
+          <span class="tag">Make</span>
         </div>
       </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">Communication Protocols</div>
-        <div class="tag-cloud">
-          <span class="tag">UART</span><span class="tag">SPI</span><span class="tag">I2C</span>
-          <span class="tag">CAN Bus</span><span class="tag">GPIO</span><span class="tag">ADC</span>
-          <span class="tag">DAC</span><span class="tag">PWM</span><span class="tag">DMA</span>
+      <div class="skill-card">
+        <h3>// Communication Protocols</h3>
+        <div class="skill-tags">
+          <span class="tag">UART</span>
+          <span class="tag">SPI</span>
+          <span class="tag">I2C</span>
+          <span class="tag">CAN</span>
+          <span class="tag">GPIO</span>
+          <span class="tag">ADC</span>
+          <span class="tag">DAC</span>
+          <span class="tag">PWM</span>
+          <span class="tag">DMA</span>
         </div>
       </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">Test & Debug Equipment</div>
-        <div class="tag-cloud">
-          <span class="tag">Oscilloscope</span><span class="tag">Logic Analyzer</span>
-          <span class="tag">Multimeter</span><span class="tag">Signal Generator</span>
+      <div class="skill-card">
+        <h3>// Core Domains</h3>
+        <div class="skill-tags">
+          <span class="tag">PCB Design &amp; DFM</span>
+          <span class="tag">IoT</span>
+          <span class="tag">Data Acquisition Systems</span>
+          <span class="tag">VLSI &amp; SoC Design</span>
+          <span class="tag">Sensor Integration</span>
+          <span class="tag">Analog &amp; Digital Electronics</span>
         </div>
       </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">AI / ML <span style="font-size:0.65rem;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">· hands-on alongside professionals</span></div>
-        <div class="tag-cloud">
-          <span class="tag">Python (ML)</span>
-          <span class="tag">Supervised Learning</span>
-          <span class="tag">Neural Networks</span>
-          <span class="tag">Gen AI / LLMs</span>
-          <span class="tag">Prompt Engineering</span>
-          <span class="tag">Data Preprocessing</span>
+      <div class="skill-card">
+        <h3>// Software &amp; Concepts</h3>
+        <div class="skill-tags">
+          <span class="tag">FreeRTOS</span>
+          <span class="tag">Bare-Metal Firmware</span>
+          <span class="tag">AUTOSAR (basic)</span>
+          <span class="tag">MISRA C (awareness)</span>
+          <span class="tag">Interrupt Handling</span>
+          <span class="tag">Memory-Mapped I/O</span>
+          <span class="tag">Linker Scripts</span>
+          <span class="tag">Startup Code</span>
         </div>
       </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">3D Printing &amp; Mechanical Design <span style="font-size:0.65rem;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">· hands-on alongside professionals</span></div>
-        <div class="tag-cloud">
-          <span class="tag">FDM 3D Printing</span>
-          <span class="tag">Fusion 360</span>
-          <span class="tag">Mechanical Design</span>
-          <span class="tag">Tolerance &amp; Fit</span>
-          <span class="tag">Part Prototyping</span>
-          <span class="tag">Slicer Software</span>
-        </div>
-      </div>
-      <div class="skill-card fade-in">
-        <div class="skill-card-title">Soft Skills &amp; Problem Solving</div>
-        <div class="tag-cloud">
-          <span class="tag">Team Leadership</span>
-          <span class="tag">Cross-functional Collaboration</span>
-          <span class="tag">Root Cause Analysis</span>
-          <span class="tag">Systems Thinking</span>
-          <span class="tag">Technical Documentation</span>
-          <span class="tag">Project Management</span>
-          <span class="tag">Debugging Mindset</span>
-          <span class="tag">Fast Learning</span>
-          <span class="tag">Communication</span>
+      <div class="skill-card">
+        <h3>// Test &amp; Debug Equipment</h3>
+        <div class="skill-tags">
+          <span class="tag">Oscilloscope</span>
+          <span class="tag">Logic Analyzer</span>
+          <span class="tag">Multimeter</span>
+          <span class="tag">Signal Generator</span>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- EXPERIENCE -->
-<section id="experience">
-  <div class="container">
-    <div class="fade-in">
-      <p class="section-label">Career</p>
-      <h2 class="section-title">Experience</h2>
+  <!-- ========== EXPERIENCE ========== -->
+  <section class="section reveal" id="experience">
+    <div class="section-header">
+      <span class="section-num">// 03</span>
+      <h2 class="section-title">Professional Experience</h2>
+      <div class="section-rule"></div>
     </div>
+
     <div class="timeline">
-      <div class="timeline-item fade-in">
-        <div class="timeline-meta">
-          <span class="timeline-role">Hardware Design Intern</span>
-          <span class="timeline-org">· Aeron Systems, Pune</span>
-          <span class="timeline-date">Sep 2025 – Mar 2026</span>
-        </div>
+
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-date">SEP 2025 — MAR 2026</div>
+        <div class="timeline-role">Hardware Design Intern</div>
+        <div class="timeline-org">Aeron Systems, Pune</div>
         <ul class="timeline-bullets">
-          <li>Designed and maintained 10+ multi-layer PCB layouts in Altium Designer for defense- and aerospace-grade products, ensuring DFM and DFT compliance.</li>
-          <li>Built a centralized component library of 500+ parts, standardizing part selection across three teams and reducing design-cycle time by ~20%.</li>
-          <li>Collaborated on schematic reviews, BOM generation, and manufacturing-readiness checks.</li>
-          <li>Gained exposure to defense-standard documentation and revision-controlled workflows.</li>
+          <li>Designed and maintained over 10 multi-layer PCB layouts in Altium Designer for defense- and aerospace-grade products, ensuring compliance with design-for-manufacturing (DFM) and design-for-test (DFT) guidelines.</li>
+          <li>Built and organized a centralized component library of 500+ parts in Altium, standardizing part selection across three engineering teams and reducing design-cycle time by an estimated 20%.</li>
+          <li>Collaborated with senior engineers on schematic reviews, bill-of-materials (BOM) generation, and manufacturing-readiness checks, contributing to first-pass production success.</li>
+          <li>Gained exposure to defense-standard documentation practices and revision-controlled design workflows.</li>
         </ul>
       </div>
 
-      <div class="timeline-item fade-in">
-        <div class="timeline-meta">
-          <span class="timeline-role">Low-Voltage & Data Acquisition Lead</span>
-          <span class="timeline-org">· STES Racing (Formula Student)</span>
-          <span class="timeline-date">Oct 2023 – Aug 2024</span>
-        </div>
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-date">FEB 2024 — MAR 2024</div>
+        <div class="timeline-role">Engineering Intern</div>
+        <div class="timeline-org">Electronet Equipments Pvt. Ltd.</div>
         <ul class="timeline-bullets">
-          <li>Led the LV and data-acquisition subsystem on an electric formula race car, managing a team of four junior engineers.</li>
-          <li>Designed APPSS using STM32 — real-time throttle telemetry at 100 Hz over CAN bus.</li>
-          <li>Developed the BSPD safety-critical analog power-cutoff circuit per Formula Student Technical Regulations.</li>
-          <li>Created wiring harnesses and conducted integration testing across HV and LV domains.</li>
+          <li>Assisted in end-to-end PCB fabrication, including etching, drilling, soldering, component-level testing, and quality-assurance workflows.</li>
+          <li>Performed visual inspections, calibrations, and functional tests using oscilloscopes and multimeters to verify product reliability prior to client delivery.</li>
         </ul>
       </div>
 
-      <div class="timeline-item fade-in">
-        <div class="timeline-meta">
-          <span class="timeline-role">Engineering Intern</span>
-          <span class="timeline-org">· Electronet Equipments Pvt. Ltd.</span>
-          <span class="timeline-date">Feb – Mar 2024</span>
-        </div>
+      <div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="timeline-date">OCT 2023 — AUG 2024</div>
+        <div class="timeline-role">Low-Voltage and Data Acquisition Lead</div>
+        <div class="timeline-org">STES Racing (Formula Student)</div>
         <ul class="timeline-bullets">
-          <li>Assisted in end-to-end PCB fabrication: etching, drilling, soldering, component-level testing, and QA workflows.</li>
-          <li>Performed functional tests using oscilloscopes and multimeters to verify product reliability.</li>
+          <li>Led the low-voltage and data-acquisition subsystem on an electric formula race car, managing a team of four junior engineers through design, prototyping, and integration phases.</li>
+          <li>Designed and implemented the Accelerator Pedal Position Sensor System (APPSS) using an STM32 microcontroller, delivering real-time throttle telemetry at a 100 Hz sampling rate over CAN bus.</li>
+          <li>Developed the Brake System Plausibility Device (BSPD), a safety-critical analog power-cutoff circuit for brake-failure scenarios, in compliance with Formula Student Technical Regulations.</li>
+          <li>Created wiring harnesses and conducted system-level integration testing across high-voltage and low-voltage domains.</li>
         </ul>
       </div>
+
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="container">
-    <div class="fade-in">
-      <p class="section-label">Portfolio</p>
+  <!-- ========== PROJECTS ========== -->
+  <section class="section reveal" id="projects">
+    <div class="section-header">
+      <span class="section-num">// 04</span>
       <h2 class="section-title">Projects</h2>
+      <div class="section-rule"></div>
     </div>
+
     <div class="projects-grid">
 
-      <div class="project-card fade-in">
-        <div class="project-top">
-          <div>
-            <div class="project-name">Bare-Metal RISC-V Debugging Environment</div>
-            <div class="project-type">Personal Project</div>
-          </div>
-          <div class="project-badges">
-            <span class="project-badge">RISC-V</span>
-            <span class="project-badge">QEMU</span>
-            <span class="project-badge">GDB</span>
+      <div class="project-card">
+        <div class="project-header">
+          <span class="project-id">PRJ.01</span>
+          <div class="project-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
           </div>
         </div>
-        <p class="project-desc">Bare-metal RISC-V (RV32I) dev and debugging environment using QEMU and GDB. Wrote startup assembly and custom linker scripts; resolved cross-compilation issues with riscv64-unknown-elf-gcc.</p>
-        <div class="project-footer"><span class="project-date">Jan 2026</span></div>
-      </div>
-
-      <div class="project-card fade-in">
-        <div class="project-top">
-          <div>
-            <div class="project-name">Radar System — Ultrasonic Sensor & STM32</div>
-            <div class="project-type">Academic Project, NBNSSOE</div>
-          </div>
-          <div class="project-badges">
-            <span class="project-badge">STM32</span>
-            <span class="project-badge">GPIO</span>
-            <span class="project-badge">UART</span>
-          </div>
-        </div>
-        <p class="project-desc">Radar-style scanning system interfacing HC-SR04 with STM32 Blue Pill via GPIO and timer peripherals. Real-time distance measurement with serial-port visualization up to 4 m.</p>
-        <div class="project-footer"><span class="project-date">Mar 2024</span></div>
-      </div>
-
-      <div class="project-card fade-in">
-        <div class="project-top">
-          <div>
-            <div class="project-name">IoT Home Automation System</div>
-            <div class="project-type">Academic Project, NBNSSOE</div>
-          </div>
-          <div class="project-badges">
-            <span class="project-badge">ESP32</span>
-            <span class="project-badge">IoT</span>
-            <span class="project-badge">Wi-Fi</span>
-          </div>
-        </div>
-        <p class="project-desc">Low-cost home automation using ESP32, Sinric Pro, and Google Voice Assistant. Worldwide access and voice-triggered appliance switching over Wi-Fi.</p>
-        <div class="project-footer"><span class="project-date">Aug – Oct 2024</span></div>
-      </div>
-
-      <div class="project-card fade-in">
-        <div class="project-top">
-          <div>
-            <div class="project-name">First-Person-View Drone for Surveillance</div>
-            <div class="project-type">Team Project, NBNSSOE</div>
-          </div>
-          <div class="project-badges">
-            <span class="project-badge">FPV</span>
-            <span class="project-badge">PID Tuning</span>
-          </div>
-        </div>
-        <p class="project-desc">FPV drone for surveillance — handling flight-controller configuration, PID tuning, and sensor integration across the full avionics stack.</p>
-        <div class="project-footer"><span class="project-date">Jun 2025 – Present</span></div>
-      </div>
-
-      <div class="project-card fade-in">
-        <div class="project-top">
-          <div>
-            <div class="project-name">SportLedger</div>
-            <div class="project-type">Full-Stack SaaS App</div>
-          </div>
-          <div class="project-badges">
-            <span class="project-badge blue">React Native</span>
-            <span class="project-badge blue">Node.js</span>
-            <span class="project-badge blue">Prisma</span>
-          </div>
-        </div>
-        <p class="project-desc">Multi-tenant SaaS for Indian sports complex owners — bookings, revenue, expenses, and GST reporting. React Native (Expo) + Express.js + PostgreSQL with JWT auth and token rotation.</p>
-        <div class="project-footer">
-          <span class="project-date">2025</span>
-          <span class="fullstack-label">Full-Stack</span>
+        <h3 class="project-title">Bare-Metal RISC-V Debugging Environment</h3>
+        <div class="project-meta">Personal Project<span class="dot">·</span>Jan 2026</div>
+        <ul class="project-bullets">
+          <li>Set up a bare-metal RISC-V (RV32I) development and debugging environment using QEMU and GDB, enabling register-level inspection and single-step execution of firmware.</li>
+          <li>Wrote startup assembly (.S files) and custom linker scripts; resolved cross-compilation toolchain issues with riscv64-unknown-elf-gcc using -march=rv32i and -mabi=ilp32 flags.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag">RISC-V (RV32I)</span>
+          <span class="tag">QEMU</span>
+          <span class="tag">GDB</span>
+          <span class="tag">Linker Scripts</span>
+          <span class="tag">Bare-Metal</span>
         </div>
       </div>
 
-      <div class="project-card fade-in">
-        <div class="project-top">
-          <div>
-            <div class="project-name">Inventory Management System</div>
-            <div class="project-type">Full-Stack Web App</div>
-          </div>
-          <div class="project-badges">
-            <span class="project-badge blue">React</span>
-            <span class="project-badge blue">Tailwind</span>
-            <span class="project-badge blue">Express</span>
+      <div class="project-card">
+        <div class="project-header">
+          <span class="project-id">PRJ.02</span>
+          <div class="project-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="12"/><circle cx="12" cy="12" r="4"/></svg>
           </div>
         </div>
-        <p class="project-desc">Inventory system for a premium tea and coffee store. Tracks stock, sales, and supplier purchases by product type, weight, and price. React + Tailwind frontend, Node.js + Prisma + PostgreSQL backend.</p>
-        <div class="project-footer">
-          <span class="project-date">2025</span>
-          <span class="fullstack-label">Full-Stack</span>
+        <h3 class="project-title">Radar System Using Ultrasonic Sensor and STM32</h3>
+        <div class="project-meta">Academic Project, NBNSSOE<span class="dot">·</span>Mar 2024</div>
+        <ul class="project-bullets">
+          <li>Built a radar-style scanning system by interfacing an HC-SR04 ultrasonic sensor with an STM32 Blue Pill (ARM Cortex-M3) via GPIO and timer peripherals.</li>
+          <li>Implemented real-time distance measurement and serial-port visualization for object detection within a four-metre range.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag">STM32 Blue Pill</span>
+          <span class="tag">HC-SR04</span>
+          <span class="tag">GPIO</span>
+          <span class="tag">Timers</span>
+          <span class="tag">UART</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <span class="project-id">PRJ.03</span>
+          <div class="project-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+        </div>
+        <h3 class="project-title">IoT Home Automation System</h3>
+        <div class="project-meta">Academic Project, NBNSSOE<span class="dot">·</span>Aug 2024 — Oct 2024</div>
+        <ul class="project-bullets">
+          <li>Developed a low-cost home automation system using an ESP32, Sinric Pro cloud platform, and Google Voice Assistant for remote appliance control over Wi-Fi.</li>
+          <li>Enabled worldwide access and voice-triggered switching, delivering an affordable alternative to commercial smart-home solutions.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag">ESP32</span>
+          <span class="tag">Sinric Pro</span>
+          <span class="tag">Google Assistant</span>
+          <span class="tag">Wi-Fi</span>
+          <span class="tag">IoT</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <span class="project-id">PRJ.04</span>
+          <div class="project-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2 4.18 2 2 0 0 1 4 2h3"/><path d="M14.05 6A5 5 0 0 1 18 9.95"/><path d="M14.05 2a9 9 0 0 1 7.94 7.94"/></svg>
+          </div>
+        </div>
+        <h3 class="project-title">First-Person-View Drone for Surveillance</h3>
+        <div class="project-meta">Team Project, NBNSSOE<span class="dot">·</span>Jun 2025 — Present</div>
+        <ul class="project-bullets">
+          <li>Building a first-person-view (FPV) drone for surveillance and monitoring applications, handling flight-controller configuration, PID tuning, and sensor integration.</li>
+        </ul>
+        <div class="project-tags">
+          <span class="tag">FPV</span>
+          <span class="tag">Flight Controller</span>
+          <span class="tag">PID Tuning</span>
+          <span class="tag">Sensor Integration</span>
         </div>
       </div>
 
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- EDUCATION -->
-<section id="education">
-  <div class="container">
-    <div class="fade-in">
-      <p class="section-label">Academics</p>
-      <h2 class="section-title">Education & Certifications</h2>
+  <!-- ========== EDUCATION ========== -->
+  <section class="section reveal" id="education">
+    <div class="section-header">
+      <span class="section-num">// 04</span>
+      <h2 class="section-title">Education &amp; Credentials</h2>
+      <div class="section-rule"></div>
     </div>
-    <div class="edu-grid fade-in">
+
+    <div class="edu-grid">
+
+      <!-- ===== DEGREE CARD ===== -->
       <div class="edu-card">
-        <div class="edu-card-label">Degree</div>
-        <div class="edu-degree">B.E. (Hons.) Electronics &amp; Telecommunication Engineering</div>
-        <div class="edu-school">NBN Sinhgad School of Engineering, Pune — Savitribai Phule Pune University</div>
-        <div class="edu-meta">
-          <span class="edu-year">2022 – 2026</span>
-          <span class="edu-gpa">CGPA 8.0 / 10</span>
+        <div class="edu-label">// PRIMARY DEGREE</div>
+        <div class="edu-title">B.E. (Hons.) Engineering</div>
+        <div class="edu-spec">Electronics &amp; Telecommunication Engineering</div>
+        <div class="edu-org">NBN Sinhgad School of Engineering</div>
+        <div class="edu-loc">Pune &nbsp;·&nbsp; Savitribai Phule Pune University (SPPU)</div>
+
+        <div class="edu-stats">
+          <div>
+            <div class="edu-stat-label">Duration</div>
+            <div class="edu-stat-val">2022 — 2026</div>
+          </div>
+          <div>
+            <div class="edu-stat-label">CGPA</div>
+            <div class="edu-stat-val amber">8.0 / 10</div>
+          </div>
+          <div>
+            <div class="edu-stat-label">Degree</div>
+            <div class="edu-stat-val">B.E. (Hons.)</div>
+          </div>
+        </div>
+
+        <div class="edu-sub-label">// LANGUAGES</div>
+        <div class="coursework">
+          <span class="tag">English (Professional)</span>
+          <span class="tag">Marathi (Native)</span>
+          <span class="tag">Hindi (Professional)</span>
+        </div>
+
+        <div class="edu-sub-label">// INTERESTS</div>
+        <div class="coursework" style="margin-bottom:0;">
+          <span class="tag">Football (Super Division, Pune)</span>
+          <span class="tag">FPV Drone Piloting</span>
+          <span class="tag">3D Printing</span>
+          <span class="tag">Chess</span>
         </div>
       </div>
+
+      <!-- ===== CERTIFICATIONS CARD ===== -->
       <div class="edu-card">
-        <div class="edu-card-label">Certifications</div>
+        <div class="edu-label">// CERTIFICATIONS &amp; TRAINING</div>
         <ul class="cert-list">
           <li>
-            <span class="cert-icon">🎓</span>
-            <div>
-              <div class="cert-name">Professional Certification in AI &amp; Machine Learning</div>
-              <div class="cert-issuer">IIT Guwahati E and ICT Academy · Jun 2025 – Mar 2026</div>
-            </div>
+            <span class="cert-num">CRT.01</span>
+            <span class="cert-name">Professional Certification in AI and Machine Learning</span>
+            <span class="cert-issuer">IIT Guwahati E &amp; ICT Academy</span>
+            <div class="cert-meta">JUN 2025 — MAR 2026</div>
           </li>
           <li>
-            <span class="cert-icon">🔬</span>
-            <div>
-              <div class="cert-name">VLSI SoC Design (Verilog HDL)</div>
-              <div class="cert-issuer">Maven Silicon · May – Jun 2025</div>
-            </div>
+            <span class="cert-num">CRT.02</span>
+            <span class="cert-name">VLSI SoC Design (Verilog HDL)</span>
+            <span class="cert-issuer">Maven Silicon</span>
+            <div class="cert-meta">MAY — JUN 2025</div>
           </li>
           <li>
-            <span class="cert-icon">⚡</span>
-            <div>
-              <div class="cert-name">Electric Systems Officer Level 3E — HV Qualified Person</div>
-              <div class="cert-issuer">Skillshark India · May – Jun 2025</div>
-            </div>
+            <span class="cert-num">CRT.03</span>
+            <span class="cert-name">Electric Systems Officer Level 3E (HV Qualified Person)</span>
+            <span class="cert-issuer">Skillshark India</span>
+            <div class="cert-meta">MAY — JUN 2025</div>
           </li>
         </ul>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- CONTACT -->
-<section id="contact">
-  <div class="container">
-    <div class="fade-in">
-      <p class="section-label">Get In Touch</p>
-      <h2 class="section-title">Contact</h2>
-      <p style="color:var(--muted);font-size:0.9rem;">Open to embedded software and hardware roles in the automotive, defense, and industrial sectors.</p>
     </div>
-    <div class="contact-grid fade-in">
-      <a href="tel:+919561272391" class="contact-card">
-        <div class="contact-card-icon">📞</div>
-        <div class="contact-card-label">Phone</div>
-        <div class="contact-card-value">+91 95612 72391</div>
-      </a>
-      <a href="mailto:koltetanmay7@gmail.com" class="contact-card">
-        <div class="contact-card-icon">✉️</div>
-        <div class="contact-card-label">Email</div>
-        <div class="contact-card-value">koltetanmay7@gmail.com</div>
-      </a>
-      <a href="https://linkedin.com/in/tanmay-kolte" target="_blank" class="contact-card">
-        <div class="contact-card-icon">💼</div>
-        <div class="contact-card-label">LinkedIn</div>
-        <div class="contact-card-value">tanmay-kolte</div>
-      </a>
-      <div class="contact-card">
-        <div class="contact-card-icon">📍</div>
-        <div class="contact-card-label">Location</div>
-        <div class="contact-card-value">Pune, India</div>
+  </section>
+
+  <!-- ========== CONTACT ========== -->
+  <section class="section reveal" id="contact">
+    <div class="section-header">
+      <span class="section-num">// 05</span>
+      <h2 class="section-title">Establish Connection</h2>
+      <div class="section-rule"></div>
+    </div>
+
+    <div class="contact-card">
+      <div class="contact-stamp">[ STATUS: AVAILABLE FOR HIRE ]</div>
+      <h2>Let's build something<br/>that has to actually work.</h2>
+      <p>Open to embedded systems and hardware roles — automotive, defense, industrial, or anywhere bits hit the metal. Reach out and let's talk specifics.</p>
+      <div class="contact-methods">
+        <a class="btn btn-primary" href="mailto:koltetanmay7@gmail.com">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          SEND EMAIL
+        </a>
+        <a class="btn btn-ghost" href="https://linkedin.com/in/tanmay-kolte" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LINKEDIN
+        </a>
+        <a class="btn btn-ghost" href="tel:+919561272391">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.37 1.9.72 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.35 1.85.59 2.81.72A2 2 0 0 1 22 16.92z"/></svg>
+          CALL DIRECT
+        </a>
+        <a class="btn btn-primary" href="Tanmay_Kolte_Resume.pdf" download="Tanmay_Kolte_Resume.pdf">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          DOWNLOAD RESUME
+        </a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer>
-  © 2026 Tanmay Kolte · Embedded Systems Engineer · Pune, India
-</footer>
+  <footer>
+    <div>// drafted by tanmay kolte &nbsp;·&nbsp; <span class="rev">rev 2026.05</span> &nbsp;·&nbsp; built with care + caffeine</div>
+  </footer>
+
+</main>
 
 <script>
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.classList.add('visible');
-    });
-  }, { threshold: 0.1 });
+  // ========== TYPING ANIMATION ==========
+  const roles = [
+    'Embedded Systems Engineer',
+    'Hardware Design Intern',
+    'Bare-Metal Firmware Developer',
+    'PCB Layout Engineer',
+    'Data Acquisition Lead'
+  ];
+  const typedEl = document.getElementById('typed-role');
+  let roleIdx = 0;
+  let charIdx = 0;
+  let deleting = false;
 
-  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  function tick() {
+    const current = roles[roleIdx];
+    if (!deleting) {
+      charIdx++;
+      typedEl.textContent = current.slice(0, charIdx);
+      if (charIdx === current.length) {
+        deleting = true;
+        return setTimeout(tick, 1800);
+      }
+      setTimeout(tick, 60);
+    } else {
+      charIdx--;
+      typedEl.textContent = current.slice(0, charIdx);
+      if (charIdx === 0) {
+        deleting = false;
+        roleIdx = (roleIdx + 1) % roles.length;
+        return setTimeout(tick, 300);
+      }
+      setTimeout(tick, 30);
+    }
+  }
+  tick();
+
+  // ========== SCROLL REVEAL ==========
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 </script>
+
 </body>
 </html>
